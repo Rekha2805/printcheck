@@ -190,9 +190,11 @@ const styles = StyleSheet.create({
     },
     title: {
         fontSize: 28,
+        fontFamily: "serif",
         fontWeight: 'bold',
+        textAlign: 'center',
         marginBottom: 28,
-        color: '#444',
+        color: '#575353ff',
     },
     input: {
         backgroundColor: '#f6f7fa',

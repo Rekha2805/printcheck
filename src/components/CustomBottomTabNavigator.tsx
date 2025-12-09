@@ -5,11 +5,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import FoldersScreen from '../screens/folder/FoldersScreen';
-import BlogScreen from '../screens/BlogScreen';
-import ChatsNavigator from '../navigation/ChatsNavigator';
+import InkInNavigator from '../navigation/InkInNavigator';
 import ProfileScreen from '../screens/ProfileScreen';
 import QuickPrint from '../../quickprint';
-
+import { FontAwesome5 } from '@expo/vector-icons';
+import InkOutNavigator from '@prinkout/navigation/InkOutNavigator';
 const Tab = createBottomTabNavigator();
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -198,11 +198,11 @@ const CustomBottomTabNavigator = () => {
         }}
       />
       <Tab.Screen
-        name="Blog"
-        component={BlogScreen}
+        name="Ink In"
+        component={InkInNavigator}
         options={{
           tabBarIcon: ({ focused, color }) => (
-            <Ionicons name="chatbubble-outline" size={24} color={color} />
+            <Ionicons name="paper-plane-outline" size={24} color={color} />
           ),
         }}
       />
@@ -216,11 +216,12 @@ const CustomBottomTabNavigator = () => {
         }}
       />
       <Tab.Screen
-        name="Chats"
-        component={ChatsNavigator}
+        name="Ink Out"
+        component={InkOutNavigator}
         options={{
           tabBarIcon: ({ focused, color }) => (
-            <Ionicons name="paper-plane-outline" size={24} color={color} />
+            // <Ionicons name="paper-plane-outline" size={24} color={color} />
+            <Text style={{ fontSize: 24,fontFamily: "poppins", color, marginBottom:-5,}}>❝</Text>
           ),
         }}
       />

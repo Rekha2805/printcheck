@@ -5,7 +5,7 @@ import { useRoute, useNavigation } from '@react-navigation/native';
 import { RouteProp } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import ScreenLayout from '../../components/ScreenLayout';
-import { ChatsStackParamList } from '../../navigation/ChatsNavigator';
+import { ChatsStackParamList } from '../../navigation/InkInNavigator';
 import { listenToMessages, sendMessage, FirestoreMessage } from '../../services/chatApi';
 import { AuthContext } from '../../context/AuthContext';
 

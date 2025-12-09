@@ -1,12 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
     View,
     Text,
     StyleSheet,
     TouchableOpacity,
     TouchableWithoutFeedback,
+    Modal,
 } from 'react-native';
 
 interface DropdownOption {
@@ -29,17 +30,7 @@ export default function CustomDropdown({
     placeholder = 'Select Option',
     disabled = false
 }: CustomDropdownProps) {
-    const [showOptions, setShowOptions] = useState<boolean>(false); // dropdown state
-
-    // Close dropdown when clicking outside
-    useEffect(() => {
-        if (showOptions) {
-            const timer = setTimeout(() => {
-                // This allows the current touch event to complete before setting up the close handler
-            }, 0);
-            return () => clearTimeout(timer);
-        }
-    }, [showOptions]);
+    const [showOptions, setShowOptions] = useState<boolean>(false);
 
     // Handle empty options
     if (!options || options.length === 0) {
@@ -53,12 +44,7 @@ export default function CustomDropdown({
 
     return (
         <>
-            {showOptions && !disabled && (
-                <TouchableWithoutFeedback onPress={() => setShowOptions(false)}>
-                    <View style={styles.backdrop} />
-                </TouchableWithoutFeedback>
-            )}
-            <View style={[styles.selectContainer, showOptions && styles.activeContainer]}>
+            <View style={styles.selectContainer}>
                 <TouchableOpacity
                     style={[styles.dropdown, styles.selectDropdown, disabled && styles.disabledDropdown]}
                     onPress={() => !disabled && setShowOptions((prev) => !prev)}
@@ -76,38 +62,49 @@ export default function CustomDropdown({
                         color={disabled ? "#ccc" : "#666"}
                     />
                 </TouchableOpacity>
-
-                {showOptions && !disabled && (
-                    <View style={styles.optionsContainer}>
-                        {options.map((option) => (
-                            <TouchableOpacity
-                                key={option.value}
-                                style={[
-                                    styles.optionItem,
-                                    selected === option.value && styles.selectedOption
-                                ]}
-                                onPress={() => {
-                                    setSelected(option.value);
-                                    setShowOptions(false);
-                                }}
-                                accessible={true}
-                                accessibilityLabel={`Select ${option.label}`}
-                                accessibilityRole="button"
-                            >
-                                <Text style={[
-                                    styles.optionText,
-                                    selected === option.value && styles.selectedOptionText
-                                ]}>
-                                    {option.label}
-                                </Text>
-                                {selected === option.value && (
-                                    <Ionicons name="checkmark" size={16} color="#000" />
-                                )}
-                            </TouchableOpacity>
-                        ))}
-                    </View>
-                )}
             </View>
+
+            <Modal
+                visible={showOptions && !disabled}
+                transparent={true}
+                animationType="fade"
+                onRequestClose={() => setShowOptions(false)}
+            >
+                <TouchableWithoutFeedback onPress={() => setShowOptions(false)}>
+                    <View style={styles.modalBackdrop}>
+                        <View style={styles.centeredModalContent}>
+                            <View style={styles.modalOptionsContainer}>
+                                {options.map((option) => (
+                                    <TouchableOpacity
+                                        key={option.value}
+                                        style={[
+                                            styles.optionItem,
+                                            selected === option.value && styles.selectedOption
+                                        ]}
+                                        onPress={() => {
+                                            setSelected(option.value);
+                                            setShowOptions(false);
+                                        }}
+                                        accessible={true}
+                                        accessibilityLabel={`Select ${option.label}`}
+                                        accessibilityRole="button"
+                                    >
+                                        <Text style={[
+                                            styles.optionText,
+                                            selected === option.value && styles.selectedOptionText
+                                        ]}>
+                                            {option.label}
+                                        </Text>
+                                        {selected === option.value && (
+                                            <Ionicons name="checkmark" size={16} color="#000" />
+                                        )}
+                                    </TouchableOpacity>
+                                ))}
+                            </View>
+                        </View>
+                    </View>
+                </TouchableWithoutFeedback>
+            </Modal>
         </>
     )
 }
@@ -117,15 +114,10 @@ const styles = StyleSheet.create({
         backgroundColor: '#e5e5e5',
         borderRadius: 12,
         padding: 14,
-        marginBottom: 12,
         fontSize: 16,
     },
     selectContainer: {
         position: 'relative',
-        zIndex: 1,
-    },
-    activeContainer: {
-        zIndex: 9999,
     },
     selectDropdown: {
         flexDirection: 'row',
@@ -140,23 +132,33 @@ const styles = StyleSheet.create({
     placeholderText: {
         color: '#999',
     },
-    optionsContainer: {
-        position: 'absolute',
-        top: '100%',
-        left: 0,
-        right: 0,
+    modalBackdrop: {
+        flex: 1,
+        backgroundColor: 'rgba(0, 0, 0, 0.1)',
+    },
+    centeredModalContent: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingHorizontal: 20,
+    },
+    modalOptionsContainer: {
         backgroundColor: '#fff',
         borderRadius: 8,
-        marginTop: 4,
         shadowColor: '#000',
         shadowOffset: {
             width: 0,
-            height: 2,
+            height: 4,
         },
-        shadowOpacity: 0.15,
-        shadowRadius: 6,
-        elevation: 9999,
-        zIndex: 9999,
+        shadowOpacity: 0.25,
+        shadowRadius: 8,
+        elevation: 10,
+        borderWidth: 1,
+        borderColor: '#e0e0e0',
+        maxHeight: 300,
+        minWidth: 200,
+        maxWidth: '90%',
+        width: "100%"
     },
     optionItem: {
         flexDirection: 'row',
@@ -183,14 +185,5 @@ const styles = StyleSheet.create({
     },
     disabledText: {
         color: '#ccc',
-    },
-    backdrop: {
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: 'transparent',
-        zIndex: 9998,
     },
 });
